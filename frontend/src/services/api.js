@@ -1,4 +1,4 @@
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000/api'
+const API_BASE_URL = import.meta.env.VITE_API_URL || '/api'
 
 class ApiError extends Error {
   constructor(message, status) {
@@ -48,9 +48,11 @@ export async function predict(data) {
   return handleResponse(response)
 }
 
-export async function getTopProducts(days = 7) {
-  const response = await fetch(`${API_BASE_URL}/predict/top-products?days=${days}`, {
-    method: 'POST'
+export async function batchPredict(modelId, predictions) {
+  const response = await fetch(`${API_BASE_URL}/predict/batch`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ model_id: modelId, predictions })
   })
   return handleResponse(response)
 }
@@ -67,8 +69,36 @@ export async function uploadFile(file) {
   return handleResponse(response)
 }
 
-// Model status
-export async function getModelStatus() {
-  const response = await fetch(`${API_BASE_URL}/model-status`)
+// Model Management APIs
+export async function getModelStatus(modelId) {
+  const response = await fetch(`${API_BASE_URL}/model-status/${modelId}`)
+  return handleResponse(response)
+}
+
+export async function getModelInfo(modelId) {
+  const response = await fetch(`${API_BASE_URL}/model-info/${modelId}`)
+  return handleResponse(response)
+}
+
+export async function listAllModels() {
+  const response = await fetch(`${API_BASE_URL}/models/list`)
+  return handleResponse(response)
+}
+
+export async function deleteModel(modelId) {
+  const response = await fetch(`${API_BASE_URL}/models/${modelId}`, {
+    method: 'DELETE'
+  })
+  return handleResponse(response)
+}
+
+export async function compareModels(modelIds) {
+  const idsString = Array.isArray(modelIds) ? modelIds.join(',') : modelIds
+  const response = await fetch(`${API_BASE_URL}/models/compare?model_ids=${idsString}`)
+  return handleResponse(response)
+}
+
+export async function getModelSummary(modelId) {
+  const response = await fetch(`${API_BASE_URL}/models/${modelId}/summary`)
   return handleResponse(response)
 }

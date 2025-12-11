@@ -8,6 +8,9 @@ export default {
   theme: {
     extend: {
       colors: {
+        border: "hsl(214.3 31.8% 91.4%)",
+        background: "hsl(0 0% 100%)", // THÊM DÒNG NÀY
+        foreground: "hsl(222.2 84% 4.9%)", // Có thể thêm nếu cần
         primary: {
           50: '#f0f9ff',
           100: '#e0f2fe',

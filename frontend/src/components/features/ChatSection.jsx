@@ -1,30 +1,33 @@
 import { useState } from 'react'
 import { MessageCircle, Send } from 'lucide-react'
-import { Card, Button, Textarea } from '@components/ui'
-import { sendChatMessage } from '@services/api'
-import useApi from '@hooks/useApi'
+import Card from '../ui/Card'
+import Button from '../ui/Button'
+import { Textarea } from '../ui/Input'
+import useApi from '../../hooks/useApi'
+import * as api from '../../services/api'
 
 export default function ChatSection({ dark }) {
   const [message, setMessage] = useState('')
   const [history, setHistory] = useState([])
-  const { execute, loading } = useApi(sendChatMessage)
+  
+  const chatApi = useApi(api.sendChatMessage)
 
   const handleSend = async () => {
     if (!message.trim()) return
     
     const userMsg = message
     setMessage('')
-    
-    // Thêm tin nhắn user vào history
     setHistory(prev => [...prev, { role: 'user', content: userMsg }])
     
     try {
-      const response = await execute(userMsg)
-      // Thêm tin nhắn bot vào history
-      setHistory(prev => [...prev, { role: 'bot', content: response.reply }])
+      const response = await chatApi.execute(userMsg, history)
+      setHistory(prev => [...prev, { 
+        role: 'assistant', 
+        content: response.reply || response.message || 'Không có phản hồi'
+      }])
     } catch (err) {
       setHistory(prev => [...prev, { 
-        role: 'bot', 
+        role: 'assistant', 
         content: 'Xin lỗi, có lỗi xảy ra. Vui lòng thử lại.' 
       }])
     }
@@ -39,8 +42,7 @@ export default function ChatSection({ dark }) {
 
   return (
     <Card title="Trò chuyện tư vấn" icon={<MessageCircle size={20} />} dark={dark}>
-      {/* Chat history */}
-      <div className={`h-48 overflow-y-auto mb-3 p-3 rounded-xl space-y-2 ${
+      <div className={`h-64 overflow-y-auto mb-3 p-3 rounded-xl space-y-2 ${
         dark ? 'bg-slate-700/50' : 'bg-slate-50'
       }`}>
         {history.length === 0 ? (
@@ -51,7 +53,7 @@ export default function ChatSection({ dark }) {
           history.map((msg, idx) => (
             <div
               key={idx}
-              className={`p-2 rounded-lg text-sm max-w-[85%] animate-fade-in ${
+              className={`p-2 rounded-lg text-sm max-w-[85%] ${
                 msg.role === 'user'
                   ? `ml-auto ${dark ? 'bg-indigo-600' : 'bg-indigo-500'} text-white`
                   : `${dark ? 'bg-slate-600' : 'bg-white'} shadow-sm`
@@ -61,14 +63,13 @@ export default function ChatSection({ dark }) {
             </div>
           ))
         )}
-        {loading && (
+        {chatApi.loading && (
           <div className={`p-2 rounded-lg text-sm ${dark ? 'bg-slate-600' : 'bg-white'} shadow-sm`}>
             <span className="animate-pulse">Đang suy nghĩ...</span>
           </div>
         )}
       </div>
 
-      {/* Input area */}
       <div className="flex gap-2">
         <Textarea
           dark={dark}
@@ -81,8 +82,8 @@ export default function ChatSection({ dark }) {
         />
         <Button
           onClick={handleSend}
-          disabled={!message.trim() || loading}
-          loading={loading}
+          disabled={!message.trim() || chatApi.loading}
+          loading={chatApi.loading}
           className="self-end"
         >
           <Send size={18} />
@@ -90,7 +91,7 @@ export default function ChatSection({ dark }) {
       </div>
 
       <p className={`text-xs mt-2 ${dark ? 'text-slate-500' : 'text-slate-400'}`}>
-        Powered by OpenAI GPT-4o
+        Powered by AI
       </p>
     </Card>
   )

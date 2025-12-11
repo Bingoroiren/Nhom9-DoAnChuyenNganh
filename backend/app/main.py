@@ -1,13 +1,24 @@
 from fastapi import FastAPI
+from contextlib import asynccontextmanager
 from fastapi.middleware.cors import CORSMiddleware
-from app.routes import upload, training, prediction, chat
-from app.models.database import init_db
+from routes import upload, training, prediction, chat
+from models.database import init_db
 import uvicorn
+from dotenv import load_dotenv 
+
+load_dotenv()
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    init_db()
+    yield
+    
 
 app = FastAPI(
     title="Drink Forecast API",
     description="API for beverage sales prediction using ML",
-    version="1.0.0"
+    version="1.0.0",
+    lifespan=lifespan
 )
 
 # CORS middleware
@@ -20,9 +31,8 @@ app.add_middleware(
 )
 
 # Initialize database
-@app.on_event("startup")
-async def startup_event():
-    init_db()
+
+    
 
 # Include routers
 app.include_router(upload.router, prefix="/api", tags=["Upload"])

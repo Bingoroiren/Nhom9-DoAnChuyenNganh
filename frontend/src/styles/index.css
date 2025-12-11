@@ -1,105 +1,64 @@
-@import 'tailwindcss/base';
-@import 'tailwindcss/components';
-@import 'tailwindcss/utilities';
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
 
 @layer base {
+  * {
+    @apply border-border;
+  }
   body {
-    @apply bg-gradient-to-br from-slate-50 via-white to-slate-100 dark:from-slate-900 dark:via-slate-800 dark:to-slate-900;
-    @apply text-slate-900 dark:text-slate-100;
-    @apply min-h-screen;
-    @apply transition-colors duration-300;
-  }
-}
-
-@layer components {
-  /* Glass effect cards */
-  .glass {
-    @apply bg-white/90 backdrop-blur-lg shadow-xl rounded-2xl p-6;
-    @apply border border-slate-200/50;
-  }
-  
-  .glass-dark {
-    @apply bg-slate-800/90 backdrop-blur-lg shadow-2xl rounded-2xl p-6;
-    @apply border border-slate-700/50;
-  }
-  
-  .card-hover {
-    @apply transition-all duration-300;
-    @apply hover:shadow-2xl hover:-translate-y-1;
-  }
-
-  /* Buttons */
-  .btn {
-    @apply font-medium rounded-xl transition-all duration-200;
-    @apply disabled:opacity-50 disabled:cursor-not-allowed;
-    @apply focus:outline-none focus:ring-2 focus:ring-offset-2;
-  }
-  
-  .btn-primary {
-    @apply btn bg-gradient-to-r from-indigo-500 to-purple-600 text-white;
-    @apply hover:from-indigo-600 hover:to-purple-700;
-    @apply focus:ring-indigo-500;
-  }
-  
-  .btn-success {
-    @apply btn bg-gradient-to-r from-emerald-500 to-teal-600 text-white;
-    @apply hover:from-emerald-600 hover:to-teal-700;
-    @apply focus:ring-emerald-500;
-  }
-  
-  .btn-info {
-    @apply btn bg-gradient-to-r from-cyan-500 to-blue-600 text-white;
-    @apply hover:from-cyan-600 hover:to-blue-700;
-    @apply focus:ring-cyan-500;
-  }
-
-  /* Inputs */
-  .input-light {
-    @apply w-full px-4 py-2.5 rounded-xl border border-slate-300;
-    @apply bg-white text-slate-900;
-    @apply focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent;
-    @apply transition-all duration-200;
-  }
-  
-  .input-dark {
-    @apply w-full px-4 py-2.5 rounded-xl border border-slate-600;
-    @apply bg-slate-700 text-slate-100;
-    @apply focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:border-transparent;
-    @apply transition-all duration-200;
+    @apply bg-background text-foreground;
+    font-feature-settings: "rlig" 1, "calt" 1;
   }
 }
 
 @layer utilities {
-  /* Animations */
-  @keyframes fade-in {
+  .animate-slide-up {
+    animation: slideUp 0.3s ease-out;
+  }
+
+  @keyframes slideUp {
     from {
+      transform: translateY(100%);
       opacity: 0;
-      transform: translateY(10px);
     }
     to {
-      opacity: 1;
       transform: translateY(0);
+      opacity: 1;
     }
   }
-  
-  .animate-fade-in {
-    animation: fade-in 0.3s ease-out;
+
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
   }
-  
-  /* Scrollbar */
-  .scrollbar-thin::-webkit-scrollbar {
-    width: 6px;
+
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
   }
-  
-  .scrollbar-thin::-webkit-scrollbar-track {
-    @apply bg-slate-100 dark:bg-slate-800 rounded-full;
-  }
-  
-  .scrollbar-thin::-webkit-scrollbar-thumb {
-    @apply bg-slate-400 dark:bg-slate-600 rounded-full;
-  }
-  
-  .scrollbar-thin::-webkit-scrollbar-thumb:hover {
-    @apply bg-slate-500 dark:bg-slate-500;
-  }
+}
+
+/* Custom scrollbar for chat */
+.chat-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.chat-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.chat-scroll::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.3);
+  border-radius: 3px;
+}
+
+.chat-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.5);
+}
+
+/* Smooth transitions */
+* {
+  transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 150ms;
 }

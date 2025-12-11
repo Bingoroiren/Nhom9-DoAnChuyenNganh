@@ -1,7 +1,5 @@
 # backend/app/__init__.py
-"""
-Drink Forecast Backend Application
-"""
+
 __version__ = "1.0.0"
 
 # backend/app/models/__init__.py
@@ -22,6 +20,3 @@ from .openai_service import OpenAIService
 __all__ = ['DataProcessor', 'ModelTrainer', 'OpenAIService']
 
 # backend/app/utils/__init__.py
-"""
-Utility functions
-"""
